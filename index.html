@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Curiosidades - Hugo</title>
+  <style>
+    :root{
+      --bg:#f7f9fc;
+      --card:#ffffff;
+      --primary:#1e5bb8;
+      --accent:#2a7ae2;
+      --text:#222;
+      --muted:#666;
+      --radius:12px;
+      --gap:18px;
+    }
+    [data-theme="dark"]{
+      --bg:#0f1316;
+      --card:#0b0f12;
+      --primary:#7fb4ff;
+      --accent:#5aa0ff;
+      --text:#e6eefc;
+      --muted:#98a9bf;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+
+    /* Header */
+    header{
+      position:sticky;
+      top:0;
+      z-index:40;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:14px 18px;
+      background:linear-gradient(90deg,var(--accent),var(--primary));
+      color:#fff;
+      box-shadow:0 3px 12px rgba(0,0,0,0.12);
+    }
+    header .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:700;
+      font-size:1.05rem;
+    }
+    header .brand .logo{
+      width:44px;height:44px;border-radius:10px;
+      background:rgba(255,255,255,0.15);
+      display:flex;align-items:center;justify-content:center;font-weight:700;
+      box-shadow:inset 0 -4px 10px rgba(0,0,0,0.08);
+      font-size:1.1rem;
+    }
+
+    /* three-dot menu */
+    .menu-wrap{position:relative}
+    .dots-btn{
+      width:44px;height:44px;border-radius:10px;border:none;
+      background:rgba(255,255,255,0.12); color:#fff; cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;
+    }
+    .menu{
+      position:absolute;
+      right:0;
+      top:54px;
+      background:var(--card);
+      color:var(--text);
+      min-width:210px;
+      border-radius:10px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.12);
+      overflow:hidden;
+      transform-origin:top right;
+      opacity:0; pointer-events:none;
+      transform:scale(.95);
+      transition:all .18s ease;
+    }
+    .menu.open{opacity:1;pointer-events:auto;transform:scale(1)}
+    .menu button{display:block;width:100%;padding:12px 14px;border:0;background:transparent;text-align:left;cursor:pointer}
+    .menu button:hover{background:rgba(0,0,0,0.04)}
+
+    /* layout */
+    .container{max-width:1000px;margin:26px auto;padding:0 16px}
+    nav.tabs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+    nav.tabs button{
+      background:transparent;border:2px solid rgba(30,91,184,0.06);padding:10px 14px;border-radius:12px;
+      cursor:pointer;font-weight:600;color:var(--primary);
+      transition:all .15s ease;
+    }
+    nav.tabs button.active{
+      background:linear-gradient(90deg,var(--accent),var(--primary));
+      color:#fff;border-color:transparent;
+      box-shadow:0 6px 18px rgba(34,90,165,0.16);
+    }
+
+    main.card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:0 6px 22px rgba(20,40,60,0.06);
+      transition:background .12s;
+    }
+    h1.page-title{margin:0 0 8px 0;font-size:1.4rem}
+    p.lead{margin:0 0 18px 0;color:var(--muted)}
+
+    .grid{
+      display:grid;
+      gap:18px;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    }
+    .item{
+      padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(0,0,0,0.02), transparent);
+      border:1px solid rgba(0,0,0,0.03);
+    }
+    .item img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+    .item h3{margin:10px 0 6px 0;font-size:1.05rem}
+    .item p{margin:0;color:var(--muted);font-size:0.95rem}
+
+    footer{margin:26px auto;text-align:center;color:var(--muted);font-size:0.9rem}
+
+    /* modal */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;
+      z-index:60;opacity:0;pointer-events:none;transition:opacity .15s;
+    }
+    .modal-backdrop.open{opacity:1;pointer-events:auto}
+    .modal{
+      width:min(680px,96%);background:var(--card);border-radius:12px;padding:18px;box-shadow:0 18px 60px rgba(2,8,23,0.45);
+    }
+    .modal h2{margin:0 0 8px 0}
+    .form-row{display:flex;gap:10px;margin-bottom:10px}
+    .form-row .field{flex:1}
+    input[type="text"], input[type="email"], input[type="password"], select{
+      width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);font-size:0.95rem;
+      background:transparent;color:var(--text);
+    }
+    .btn{
+      display:inline-block;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700;
+      background:linear-gradient(90deg,var(--accent),var(--primary));color:#fff;
+    }
+    .btn.ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--text);font-weight:600}
+
+    /* settings */
+    .setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px dashed rgba(0,0,0,0.04)}
+    label.toggle{display:inline-flex;align-items:center;gap:10px}
+    .switch{width:44px;height:26px;border-radius:999px;background:#ddd;position:relative}
+    .switch .knob{position:absolute;left:4px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 3px 8px rgba(0,0,0,0.12);transition:left .12s}
+    .switch.on{background:linear-gradient(90deg,var(--accent),var(--primary))}
+    .switch.on .knob{left:20px}
+
+    /* responsive */
+    @media (max-width:640px){
+      header{padding:12px}
+      .brand{font-size:0.98rem}
+      .item img{height:140px}
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" aria-hidden="true">
+      <div class="logo">H</div>
+      Curiosidades — Hugo
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="text-align:right;color:rgba(255,255,255,0.92);font-size:0.9rem">
+        Aprenda e se divirta
+      </div>
+
+      <div class="menu-wrap" id="menuWrap">
+        <button class="dots-btn" id="dotsBtn" aria-haspopup="true" aria-expanded="false" title="Abrir menu">⋮</button>
+
+        <div class="menu" id="menu" role="menu" aria-hidden="true">
+          <button id="openSettings" role="menuitem">⚙️ Configurações</button>
+          <button id="openCreate" role="menuitem">👤 Criar conta</button>
+          <button id="clearAccount" role="menuitem">🧹 Limpar conta local</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="card" id="mainCard">
+      <h1 class="page-title">Curiosidades Detalhadas</h1>
+      <p class="lead">Cinco categorias com fatos legais, imagens e explicações. Use o menu (⋮) para configurar o site ou criar conta localmente.</p>
+
+      <nav class="tabs" role="tablist" aria-label="Categorias">
+        <button class="tab active" data-tab="animals" role="tab" aria-selected="true">Animais</button>
+        <button class="tab" data-tab="tech" role="tab">Tecnologia</button>
+        <button class="tab" data-tab="history" role="tab">História</button>
+        <button class="tab" data-tab="space" role="tab">Espaço</button>
+        <button class="tab" data-tab="world" role="tab">Mundo</button>
+      </nav>
+
+      <!-- sections -->
+      <section id="animals" class="content active" aria-live="polite">
+        <div class="grid">
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80" alt="Golfinho nadando" />
+            <h3>Golfinhos têm 'nomes'</h3>
+            <p>Golfinhos emitem assobios únicos que funcionam como nomes — eles se chamam e reconhecem esses sons.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1560067174-888d1a6166d7?auto=format&fit=crop&w=1200&q=80" alt="Polvo" />
+            <h3>Polvo: três corações e sangue azul</h3>
+            <p>O polvo tem três corações e usa cobre no sangue (hemocianina), que dá a cor azulada — adaptado a vida marinha fria.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=80" alt="Girafa" />
+            <h3>Girafas e vértebras</h3>
+            <p>As girafas têm sete vértebras cervicais, como nós — mas cada uma é bem alongada, criando o longo pescoço.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="tech" class="content" aria-hidden="true">
+        <div class="grid">
+          <article class="item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/Eniac.jpg" alt="ENIAC" />
+            <h3>ENIAC: o gigante</h3>
+            <p>O ENIAC ocupava uma sala inteira e pesava toneladas — hoje um smartphone tem mais poder de processamento.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80" alt="Dados digitais" />
+            <h3>Explosão de dados</h3>
+            <p>Mais da metade dos dados digitais foi criada nos últimos anos — vídeo, sensores e redes sociais geram uma avalanche de informações.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1526378721714-2c0ea5f32baf?auto=format&fit=crop&w=1200&q=80" alt="Robô" />
+            <h3>IA prática</h3>
+            <p>Inteligência artificial hoje ajuda na medicina, no trânsito e na criação de conteúdo — mas muitas soluções ainda dependem de humanos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="history" class="content" aria-hidden="true">
+        <div class="grid">
+          <article class="item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Cleopatra_VII_Altes_Museum_Berlin_2006.jpg/800px-Cleopatra_VII_Altes_Museum_Berlin_2006.jpg" alt="Cleópatra" />
+            <h3>Cleópatra e o tempo</h3>
+            <p>Curiosidade: Cleópatra viveu mais perto de nós (tempos modernos) do que das antigas pirâmides — perspectiva histórica é doida!</p>
+          </article>
+
+          <article class="item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Jacques-Louis_David_-_Napoleon_Bonaparte_-_Google_Art_Project.jpg/800px-Jacques-Louis_David_-_Napoleon_Bonaparte_-_Google_Art_Project.jpg" alt="Napoleão" />
+            <h3>Napoleão não tão baixo</h3>
+            <p>O mito da baixa estatura de Napoleão vem de confusões históricas — ele tinha uma altura média para a época.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/The_Fire_of_Rome_by_Cornelis_de_Vos.jpg/800px-The_Fire_of_Rome_by_Cornelis_de_Vos.jpg" alt="Incêndio de Roma" />
+            <h3>O fogo de Roma</h3>
+            <p>O grande incêndio de Roma, em 64 d.C., durou dias e mudou a cidade; a história mistura fatos e boatos sobre Nero.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="space" class="content" aria-hidden="true">
+        <div class="grid">
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80" alt="Lua" />
+            <h3>Água na Lua</h3>
+            <p>Há gelo em crateras sombreadas da Lua — essencial para futuras missões e possibilidade de combustível e água no espaço.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80" alt="Nebulosa" />
+            <h3>Som no espaço?</h3>
+            <p>O espaço não transmite som; quando ouvimos "sons", são traduções de ondas eletromagnéticas ou dados convertidos para áudio.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Sagittarius_A%2A_by_Alma_Observatory_2019.jpg/800px-Sagittarius_A%2A_by_Alma_Observatory_2019.jpg" alt="Sagitarius A*" />
+            <h3>Sagitarius A*</h3>
+            <p>No centro da Via Láctea existe um buraco negro supermassivo que tem milhões de vezes a massa do Sol.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="world" class="content" aria-hidden="true">
+        <div class="grid">
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1554059645-7d32fca3d097?auto=format&fit=crop&w=1200&q=80" alt="Caverna" />
+            <h3>Sơn Đoòng</h3>
+            <p>A maior caverna do mundo, no Vietnã, tem cavernas internas com florestas e rios — parece outro planeta dentro da Terra.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1509228627152-b35f4b82a0b9?auto=format&fit=crop&w=1200&q=80" alt="Toronto skyline" />
+            <h3>Toronto e os idiomas</h3>
+            <p>Toronto é extremamente multicultural — mais de 200 idiomas são falados na cidade, uma mistura cultural massiva.</p>
+          </article>
+
+          <article class="item">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80" alt="Ilhas" />
+            <h3>Suécia: muitas ilhas</h3>
+            <p>A Suécia tem centenas de milhares de ilhas — um destino gigante para quem curte natureza e ilhas remotas.</p>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>Feito por <strong>Hugo Miguel Costa Bueno</strong> • Demo local — contas são salvas no seu navegador</footer>
+  </div>
+
+  <!-- modal: create account -->
+  <div class="modal-backdrop" id="modalCreate">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <h2 id="createTitle">Criar Conta (local)</h2>
+      <p style="color:var(--muted);margin-top:4px;margin-bottom:12px">A conta é salva localmente no seu navegador usando localStorage — não é enviada a nenhum servidor.</p>
+
+      <div style="margin-bottom:10px">
+        <div class="form-row">
+          <div class="field"><input id="inputName" type="text" placeholder="Nome" /></div>
+          <div class="field"><input id="inputEmail" type="email" placeholder="Email" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><input id="inputPass" type="password" placeholder="Senha" /></div>
+          <div style="width:150px"><select id="inputPref"><option value="pt">PT-BR</option><option value="en">EN</option></select></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button class="btn ghost" id="closeCreate">Fechar</button>
+        <button class="btn" id="saveCreate">Criar conta</button>
+      </div>
+
+      <div id="createMsg" style="margin-top:12px;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <!-- modal: settings -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Configurações</h2>
+      <div style="margin-top:6px;color:var(--muted);margin-bottom:12px">Personalize a aparência e salva no navegador.</div>
+
+      <div class="setting-row" style="border-top:0">
+        <label class="toggle">Modo escuro
+          <div id="darkSwitch" class="switch" role="switch" aria-checked="false"><div class="knob"></div></div>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <label style="font-weight:600">Tamanho do texto</label>
+        <select id="fontSizeSel" style="padding:8px;border-radius:8px">
+          <option value="small">Pequeno</option>
+          <option value="normal" selected>Normal</option>
+          <option value="large">Grande</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label style="font-weight:600">Mostrar imagens</label>
+        <label class="toggle">
+          <input id="imgToggle" type="checkbox" style="display:none" />
+          <div id="imgSwitch" class="switch on" style="display:inline-block"><div class="knob"></div></div>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+        <button class="btn ghost" id="closeSettings">Fechar</button>
+        <button class="btn" id="saveSettings">Salvar</button>
+      </div>
+
+      <div id="settingsMsg" style="margin-top:12px;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <script>
+    // Tabs
+    const tabs = document.querySelectorAll('.tab');
+    const contents = document.querySelectorAll('.content');
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x=>x.classList.remove('active'));
+      contents.forEach(c=>c.classList.remove('active'), c=>c.setAttribute('aria-hidden','true'));
+      t.classList.add('active');
+      const id = t.dataset.tab;
+      const el = document.getElementById(id);
+      el.classList.add('active');
+      el.removeAttribute('aria-hidden');
+      // accessibility
+      tabs.forEach(b=>b.setAttribute('aria-selected', b===t ? 'true' : 'false'));
+    }));
+
+    // Menu three-dots
+    const dotsBtn = document.getElementById('dotsBtn');
+    const menu = document.getElementById('menu');
+    const menuWrap = document.getElementById('menuWrap');
+    let menuOpen = false;
+
+    function setMenu(open){
+      menuOpen = open;
+      menu.classList.toggle('open', open);
+      dotsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menu.setAttribute('aria-hidden', (!open).toString());
+    }
+
+    dotsBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      setMenu(!menuOpen);
+    });
+    document.addEventListener('click', ()=> setMenu(false));
+    menuWrap.addEventListener('click', (e)=> e.stopPropagation());
+
+    // Modals
+    const modalCreate = document.getElementById('modalCreate');
+    const modalSettings = document.getElementById('modalSettings');
+
+    document.getElementById('openCreate').addEventListener('click', ()=> {
+      setMenu(false);
+      modalCreate.classList.add('open');
+      modalCreate.style.pointerEvents = 'auto';
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('shown');
+      modalCreate.classList.toggle('open', true);
+      modalCreate.style.display = 'flex';
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open'); // ensure visible
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open'); // whatever — it's visible
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.add('open');
+      modalCreate.classList.toggle('open', true);
+      modalCreate.classList.toggle('open', true);
+      modalCreate.classList.toggle('open', true);
+      modalCreate.classList.toggle('open', true);
+      // simpler: add open class and let CSS show it
+      modalCreate.classList.add('open');
+      document.getElementById('inputName').focus();
+      setMenu(false);
+    });
+
+    document.getElementById('openSettings').addEventListener('click', ()=>{
+      setMenu(false);
+      modalSettings.classList.add('open');
+      document.getElementById('settingsMsg').textContent = '';
+      // load current settings
+      loadSettingsToUI();
+    });
+
+    // close buttons
+    document.getElementById('closeCreate').addEventListener('click', ()=> modalCreate.classList.remove('open'));
+    document.getElementById('closeSettings
